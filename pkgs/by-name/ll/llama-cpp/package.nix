@@ -171,6 +171,10 @@ effectiveStdenv.mkDerivation (finalAttrs: {
   ]
   ++ optionals cudaSupport [
     (cmakeFeature "CMAKE_CUDA_ARCHITECTURES" cudaPackages.flags.cmakeCudaArchitecturesString)
+    # Compile all fused-attention KV quant template instances for CUDA.
+    # This enables the full set of KV cache quantization types (e.g. q4_0, q8_0)
+    # for the flash-attention path, at the cost of longer compile times.
+    (cmakeBool "GGML_CUDA_FA_ALL_QUANTS" true)
   ]
   ++ optionals rocmSupport [
     (cmakeFeature "CMAKE_HIP_COMPILER" "${rocmPackages.clr.hipClangPath}/clang++")
